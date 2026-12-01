@@ -82,7 +82,8 @@ export default function App() {
  </main>;
 }
 
-function ProductCard({product,onAdd,lang}:{product:Product;onAdd:(s:string,c:string)=>void;lang:"en"|"ar"|"fr"}){\n const tx=(s:string)=>translations[lang]?.[s]||s;
+function ProductCard({product,onAdd,lang}:{product:Product;onAdd:(s:string,c:string)=>void;lang:"en"|"ar"|"fr"}){
+ const tx=(s:string)=>translations[lang]?.[s]||s;
  const [size,setSize]=useState(product.sizes?.includes("L")?"L":product.sizes?.[0]||"L"),[color,setColor]=useState(product.colors?.[0]||"أسود");
  return <article className="product-card"><div className="product-image">{product.image_url?<img src={product.image_url} alt={product.name} loading="lazy"/>:<div className="product-image-placeholder">EGO.</div>}<span className="product-badge">EGO DROP</span></div><div className="product-meta"><div><h3>{product.name}</h3><p>{product.description||"EGO STORE — WEAR YOUR IDENTITY."}</p></div><strong>{money(Number(product.price))}</strong></div><div className="product-selectors"><label>{tx("SIZE")}<select value={size} onChange={e=>setSize(e.target.value)}>{(product.sizes||["S","M","L","XL","XXL"]).map(v=><option key={v}>{v}</option>)}</select></label><label>{tx("COLOR")}<select value={color} onChange={e=>setColor(e.target.value)}>{(product.colors||["أسود"]).map(v=><option key={v}>{v}</option>)}</select></label></div><button className="product-add" onClick={()=>onAdd(size,color)}>{tx("ADD TO BAG")} <Plus size={15}/></button></article>;
 }
