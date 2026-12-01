@@ -168,3 +168,14 @@ button{font:inherit}
 .locale-ar .primary-link,.locale-ar .outline-link{direction:rtl}
 .locale-fr{font-family:Manrope,Arial,sans-serif}
 @media(max-width:560px){.site-header{gap:12px}.language-picker select{padding:7px 6px;min-width:46px}.locale-ar .hero-art{left:-5%;right:auto}.locale-ar .hero-bottom{left:7%;right:7%}}
+
+/* Variant inventory admin */
+.admin-inventory{display:flex;flex-direction:column;gap:10px}
+.inventory-help{font-size:11px;line-height:1.6;color:#766b6e;margin:0 0 8px}
+.inventory-row{display:grid;grid-template-columns:minmax(0,1fr) 88px auto;align-items:center;gap:12px;padding:12px;border:1px solid #ded7d0;background:#f7f3ee}
+.inventory-product{display:flex;flex-direction:column;gap:5px;min-width:0}
+.inventory-product strong{font-size:12px;overflow-wrap:anywhere}
+.inventory-product span{font:10px 'DM Mono',monospace;color:#87394d}
+.inventory-row label{display:flex;flex-direction:column;gap:5px;font:9px 'DM Mono',monospace;color:#786d70}
+.inventory-row input{width:100%;min-width:0;padding:9px 6px;border:1px solid #d8d1ca;background:#fff;font:12px 'DM Mono',monospace;color:#171516}
+@media(max-width:560px){.inventory-row{grid-template-columns:minmax(0,1fr) 72px auto;gap:8px;padding:9px}.inventory-product strong{font-size:10px}.inventory-row .text-button{font-size:9px;padding:5px}}
