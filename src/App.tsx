@@ -1,5 +1,16 @@
 import { ArrowDown, ArrowUpRight, Instagram, Menu, ShoppingBag, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "./lib/supabase";
+
+type Product = {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  image_url: string | null;
+  colors: string[] | null;
+  sizes: string[] | null;
+};
 
 const collections = [
   { number: "01", name: "THE ESSENTIALS", detail: "Everyday pieces. Elevated.", tone: "cream" },
@@ -9,6 +20,38 @@ const collections = [
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [productsLoading, setProductsLoading] = useState(true);
+  const [productsError, setProductsError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadProducts() {
+      if (!supabase) {
+        setProductsError("Product connection is not configured yet.");
+        setProductsLoading(false);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("products")
+        .select("id, name, description, price, image_url, colors, sizes")
+        .eq("active", true)
+        .order("created_at", { ascending: false });
+
+      if (cancelled) return;
+      if (error) {
+        setProductsError("We couldn't load products right now. Please try again soon.");
+      } else {
+        setProducts(data ?? []);
+      }
+      setProductsLoading(false);
+    }
+
+    loadProducts();
+    return () => { cancelled = true; };
+  }, []);
 
   return (
     <main>
@@ -57,13 +100,44 @@ export default function App() {
         </div>
         <div className="collection-grid">
           {collections.map((item) => (
-            <a className={`collection-card ${item.tone}`} href="#custom" key={item.number}>
+            <a className={`collection-card ${item.tone}`} href="#products" key={item.number}>
               <span className="collection-number">{item.number}</span>
               <div className="card-mark">E<span>G</span>O</div>
               <div className="collection-info"><div><h3>{item.name}</h3><p>{item.detail}</p></div><ArrowUpRight size={21} /></div>
             </a>
           ))}
         </div>
+
+        <div className="products-heading" id="products">
+          <div><p className="eyebrow dark">THE CURRENT DROP</p><h2>SHOP THE <em>HOODIES.</em></h2></div>
+          <span>SELECTED EGO PIECES</span>
+        </div>
+        {productsLoading ? (
+          <p className="products-message">LOADING THE EGO COLLECTION…</p>
+        ) : productsError ? (
+          <p className="products-message">{productsError}</p>
+        ) : products.length === 0 ? (
+          <div className="products-empty">
+            <span>THE FIRST DROP IS COMING.</span>
+            <p>Our collection is being prepared. Check back soon.</p>
+          </div>
+        ) : (
+          <div className="products-grid">
+            {products.map((product) => (
+              <article className="product-card" key={product.id}>
+                <div className="product-image">
+                  {product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" /> : <div className="product-image-placeholder">EGO.</div>}
+                </div>
+                <div className="product-meta">
+                  <div><h3>{product.name}</h3><p>{product.description || "EGO STORE — WEAR YOUR IDENTITY."}</p></div>
+                  <strong>{Number(product.price).toLocaleString("en-EG")} EGP</strong>
+                </div>
+                {product.colors?.length ? <p className="product-options">COLORS: {product.colors.join(" · ")}</p> : null}
+                {product.sizes?.length ? <p className="product-options">SIZES: {product.sizes.join(" · ")}</p> : null}
+              </article>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="custom-banner" id="custom">
