@@ -134,3 +134,8 @@ button{font:inherit}
 .admin-order-items p{margin:5px 0;font-size:11px;color:#51494c}
 .admin-order-meta{display:flex;justify-content:space-between;gap:10px;color:#8b7f83;font:9px 'DM Mono',monospace}
 @media(max-width:560px){.admin-metrics{gap:6px}.admin-metrics>div{padding:10px}.admin-metrics strong{font-size:13px}.admin-order-meta{flex-direction:column;gap:5px}}
+
+.footer-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.footer-actions .admin-entry{position:static}
+.track-order-result{margin-top:18px}
+@media(max-width:560px){.footer-actions{justify-content:center;gap:14px}}
