@@ -139,3 +139,32 @@ button{font:inherit}
 .footer-actions .admin-entry{position:static}
 .track-order-result{margin-top:18px}
 @media(max-width:560px){.footer-actions{justify-content:center;gap:14px}}
+
+/* EGO multilingual controls and RTL layout */
+.language-picker{display:flex;align-items:center;z-index:3}
+.language-picker select{appearance:none;background:transparent;color:#f3eee9;border:1px solid #65545a;padding:8px 10px;font:10px 'DM Mono',monospace;letter-spacing:1px;cursor:pointer;min-width:54px}
+.language-picker option{background:#171315;color:#fff}
+.site-header{gap:22px}
+.site-header .nav{flex:1}
+.locale-ar{font-family:Manrope,'Noto Sans Arabic',Tahoma,Arial,sans-serif}
+.locale-ar .hero-copy,.locale-ar .intro,.locale-ar .section-heading,.locale-ar .products-heading,.locale-ar .custom-banner,.locale-ar .footer,.locale-ar .drawer-head,.locale-ar .drawer-body{text-align:right}
+.locale-ar .hero-copy{direction:rtl}
+.locale-ar .hero-bottom{direction:rtl}
+.locale-ar .hero-art{right:auto;left:7%}
+.locale-ar .hero h1{letter-spacing:-.035em;line-height:1.12}
+.locale-ar .intro{direction:rtl}
+.locale-ar .collection-info,.locale-ar .product-meta,.locale-ar .cart-summary>div,.locale-ar .admin-order-top,.locale-ar .admin-toolbar,.locale-ar .admin-section-title{direction:rtl}
+.locale-ar .collection-number{right:auto;left:22px}
+.locale-ar .product-selectors,.locale-ar .checkout-form,.locale-ar .product-editor{direction:rtl}
+.locale-ar .checkout-form input,.locale-ar .checkout-form select,.locale-ar .checkout-form textarea,.locale-ar .product-selectors select{text-align:right}
+.locale-ar .footer-links,.locale-ar .footer-actions{direction:rtl;justify-content:flex-start}
+.locale-ar .footer>small{direction:rtl}
+.locale-ar .drawer-head{direction:rtl}
+.locale-ar .custom-preview{direction:rtl}
+.locale-ar .admin-order-meta{direction:rtl}
+.locale-ar .form-error,.locale-ar .admin-notice{text-align:right}
+.locale-ar .eyebrow{letter-spacing:0}
+.locale-ar .nav{direction:rtl}
+.locale-ar .primary-link,.locale-ar .outline-link{direction:rtl}
+.locale-fr{font-family:Manrope,Arial,sans-serif}
+@media(max-width:560px){.site-header{gap:12px}.language-picker select{padding:7px 6px;min-width:46px}.locale-ar .hero-art{left:-5%;right:auto}.locale-ar .hero-bottom{left:7%;right:7%}}
