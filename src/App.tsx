@@ -1,157 +1,78 @@
-import { ArrowDown, ArrowUpRight, Instagram, Menu, ShoppingBag, Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { ArrowDown, ArrowUpRight, Instagram, Menu, ShoppingBag, Sparkles, X, Plus, Minus, Trash2, LockKeyhole, Package, LogOut, Upload, CheckCircle2, LoaderCircle, RefreshCw } from "lucide-react";
+import type { User } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
 
-type Product = {
-  id: string;
-  name: string;
-  description: string | null;
-  price: number;
-  image_url: string | null;
-  colors: string[] | null;
-  sizes: string[] | null;
-};
-
-const collections = [
-  { number: "01", name: "THE ESSENTIALS", detail: "Everyday pieces. Elevated.", tone: "cream" },
-  { number: "02", name: "MAKE IT YOURS", detail: "Your idea. Your hoodie.", tone: "wine" },
-  { number: "03", name: "THE EGO EDIT", detail: "Limited drops. No repeats.", tone: "stone" },
-];
+type Product = { id:string; name:string; description:string|null; price:number; image_url:string|null; colors:string[]; sizes:string[]; active:boolean };
+type Line = { key:string; product_id?:string; name:string; price:number; quantity:number; size:string; color:string; custom?:{place:string;notes:string} };
+type Store = { shipping:number; wallet:string; wallet_name:string; instapay:string; whatsapp:string };
+type Order = { id:string; order_no:string; customer_name:string; phone:string; address:string; payment_method:string; total:number; status:string; created_at:string };
+const money = (n:number) => Number(n||0).toLocaleString("en-EG")+" EGP";
+const emptyStore:Store = {shipping:0,wallet:"",wallet_name:"Orange Cash",instapay:"",whatsapp:""};
+const collections = [{number:"01",name:"THE ESSENTIALS",detail:"Everyday pieces. Elevated.",tone:"cream"},{number:"02",name:"MAKE IT YOURS",detail:"Your idea. Your hoodie.",tone:"wine"},{number:"03",name:"THE EGO EDIT",detail:"Limited drops. No repeats.",tone:"stone"}];
 
 export default function App() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [productsLoading, setProductsLoading] = useState(true);
-  const [productsError, setProductsError] = useState("");
+ const [menu,setMenu]=useState(false),[products,setProducts]=useState<Product[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState("");
+ const [store,setStore]=useState<Store>(emptyStore),[cart,setCart]=useState<Line[]>([]),[panel,setPanel]=useState<"cart"|"checkout"|"custom"|"admin"|null>(null);
+ const [user,setUser]=useState<User|null>(null),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[adminError,setAdminError]=useState("");
+ const [orders,setOrders]=useState<Order[]>([]),[adminTab,setAdminTab]=useState<"orders"|"products">("orders"),[notice,setNotice]=useState("");
+ const [form,setForm]=useState({name:"",description:"",price:"",colors:"أبيض, أسود, رمادي, بيج",sizes:"S, M, L, XL, XXL",active:true});
+ const [editing,setEditing]=useState<Product|null>(null);
+ const [customer,setCustomer]=useState({name:"",phone:"",address:"",payment_method:"cod"}),[proof,setProof]=useState<File|null>(null);
+ const [sending,setSending]=useState(false),[result,setResult]=useState<{order_no:string;total:number}|null>(null),[orderError,setOrderError]=useState("");
+ const [custom,setCustom]=useState({size:"L",color:"أسود",place:"chest",notes:"",quantity:1}),[designs,setDesigns]=useState<File[]>([]);
 
-  useEffect(() => {
-    let cancelled = false;
+ async function load() {
+  if(!supabase){setError("Store connection is not configured.");setLoading(false);return;}
+  setLoading(true);
+  const [p,s]=await Promise.all([supabase.from("products").select("id,name,description,price,image_url,colors,sizes,active").eq("active",true).order("created_at",{ascending:false}),supabase.from("settings").select("value").eq("key","store").maybeSingle()]);
+  if(p.error)setError("We couldn't load the collection. Please refresh.");else setProducts((p.data||[]) as Product[]);
+  if(s.data?.value)setStore({...emptyStore,...s.data.value});
+  setLoading(false);
+ }
+ useEffect(()=>{void load();if(!supabase)return;supabase.auth.getSession().then(({data})=>setUser(data.session?.user??null));const {data:l}=supabase.auth.onAuthStateChange((_e,s)=>setUser(s?.user??null));return()=>l.subscription.unsubscribe();},[]);
+ useEffect(()=>{if(panel==="admin"&&user)void loadOrders();},[panel,user]);
+ async function loadOrders(){if(!supabase)return;const {data,error:e}=await supabase.from("orders").select("*").order("created_at",{ascending:false}).limit(100);if(e)setNotice(e.message);else setOrders((data||[]) as Order[]);}
+ function add(product:Product,size:string,color:string){const key=product.id+"-"+size+"-"+color;setCart(old=>{const found=old.find(x=>x.key===key);return found?old.map(x=>x.key===key?{...x,quantity:Math.min(20,x.quantity+1)}:x):[...old,{key,product_id:product.id,name:product.name,price:Number(product.price),quantity:1,size,color}];});setPanel("cart");}
+ function qty(key:string,n:number){setCart(old=>old.map(x=>x.key===key?{...x,quantity:x.quantity+n}:x).filter(x=>x.quantity>0&&x.quantity<=20));}
+ async function upload(bucket:string,folder:string,file:File){if(!supabase)throw Error("Connection unavailable");const path=folder+"/"+crypto.randomUUID()+"-"+file.name.toLowerCase().replace(/[^a-z0-9.-]/g,"-").slice(-60);const {error:e}=await supabase.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type});if(e)throw e;return path;}
+ function addCustom(){if(!designs.length){setOrderError("ارفع صورة التصميم أولاً.");return;}const base=350,placePrice=custom.place==="both"?90:custom.place==="sleeve"?30:50;setCart(old=>[...old,{key:"custom-"+Date.now(),name:"EGO Custom Hoodie",price:base+placePrice,quantity:custom.quantity,size:custom.size,color:custom.color,custom:{place:custom.place,notes:custom.notes}}]);setPanel("cart");setOrderError("");}
+ async function checkout(e:FormEvent){e.preventDefault();if(!supabase||!cart.length)return;setSending(true);setOrderError("");setResult(null);try{
+  let proofPath="";if(customer.payment_method!=="cod"){if(!proof)throw Error("ارفع صورة إثبات التحويل.");proofPath=await upload("payment-proofs","proofs",proof);}
+  const items=[];for(const line of cart){if(line.custom){const paths=await Promise.all(designs.map(f=>upload("custom-designs","designs",f)));items.push({quantity:line.quantity,size:line.size,color:line.color,custom:{place:line.custom.place,notes:line.custom.notes,design_paths:paths}});}else items.push({product_id:line.product_id,quantity:line.quantity,size:line.size,color:line.color});}
+  const {data,error:e1}=await supabase.rpc("place_order",{payload:{client_token:crypto.randomUUID(),name:customer.name,phone:customer.phone,address:customer.address,payment_method:customer.payment_method,proof_path:proofPath||null,items}});
+  if(e1)throw e1;setResult({order_no:data.order_no,total:Number(data.total)});setCart([]);setProof(null);setDesigns([]);
+ }catch(err){setOrderError(err instanceof Error?err.message:"تعذر إرسال الطلب.");}finally{setSending(false);}}
+ async function login(e:FormEvent){e.preventDefault();if(!supabase)return;setAdminError("");const {error:e1}=await supabase.auth.signInWithPassword({email,password});if(e1)setAdminError("بيانات الدخول غير صحيحة.");}
+ async function logout(){if(supabase)await supabase.auth.signOut();setUser(null);}
+ async function saveProduct(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!supabase)return;setSending(true);try{const file=(e.currentTarget.elements.namedItem("photo") as HTMLInputElement).files?.[0];let image=editing?.image_url||null;if(file){const path=await upload("ego-products","products",file);image=supabase.storage.from("ego-products").getPublicUrl(path).data.publicUrl;}const row={name:form.name,description:form.description||null,price:Number(form.price),image_url:image,colors:form.colors.split(",").map(x=>x.trim()).filter(Boolean),sizes:form.sizes.split(",").map(x=>x.trim()).filter(Boolean),active:form.active};const res=editing?await supabase.from("products").update(row).eq("id",editing.id):await supabase.from("products").insert(row);if(res.error)throw res.error;setNotice("تم حفظ المنتج.");setEditing(null);setForm({name:"",description:"",price:"",colors:"أبيض, أسود, رمادي, بيج",sizes:"S, M, L, XL, XXL",active:true});await load();}catch(err){setNotice(err instanceof Error?err.message:"تعذر حفظ المنتج.");}finally{setSending(false);}}
+ async function changeStatus(order:Order,status:string){if(!supabase)return;const {error:e}=await supabase.from("orders").update({status}).eq("id",order.id);if(e)setNotice(e.message);else{setNotice("تم تحديث الطلب.");await loadOrders();}}
+ const subtotal=cart.reduce((n,x)=>n+x.price*x.quantity,0),cartCount=cart.reduce((n,x)=>n+x.quantity,0);
+ const paymentInfo=customer.payment_method==="instapay"?store.instapay:store.wallet;
 
-    async function loadProducts() {
-      if (!supabase) {
-        setProductsError("Product connection is not configured yet.");
-        setProductsLoading(false);
-        return;
-      }
+ return <main>
+  <div className="announcement">ALEXANDRIA, EGYPT <span>·</span> MADE TO EXPRESS YOU</div>
+  <header className="site-header"><a className="wordmark" href="#">EGO<span>.</span></a><nav className={menu?"nav nav-open":"nav"}><a href="#collections" onClick={()=>setMenu(false)}>COLLECTIONS</a><a href="#custom" onClick={()=>{setMenu(false);setPanel("custom");}}>CUSTOM STUDIO</a><a href="#about" onClick={()=>setMenu(false)}>OUR STORY</a></nav><div className="header-actions"><button className="icon-button bag-button" onClick={()=>setPanel("cart")}><ShoppingBag size={19}/><span>{cartCount}</span></button><button className="icon-button menu-toggle" onClick={()=>setMenu(!menu)}><Menu size={21}/></button></div></header>
+  <section className="hero"><div className="hero-grain"/><div className="hero-copy"><p className="eyebrow"><span/> THE NEW EGO UNIFORM</p><h1>WEAR<br/><em>YOUR</em> IDENTITY.</h1><p className="hero-description">Not made to fit in. Made to feel like you.<br/>Discover the pieces that speak your language.</p><a className="primary-link" href="#collections">EXPLORE THE COLLECTION <ArrowUpRight size={17}/></a></div><div className="hero-art"><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/><div className="art-slab"><span>EGO</span><small>YOUR STYLE. YOUR RULES.</small></div><div className="art-stamp">EST.<br/>2026</div><div className="art-caption">FIG. 001 — THE EGO STATE OF MIND</div></div><div className="hero-bottom"><span>01 / 03</span><span>SCROLL TO DISCOVER <ArrowDown size={14}/></span></div></section>
+  <section className="intro" id="about"><p className="eyebrow dark">MORE THAN WHAT YOU WEAR</p><p className="intro-statement">Style is personal.<br/><span>Make it unmistakably yours.</span></p><p className="intro-note">EGO STORE is an independent streetwear label from Alexandria, built around self-expression, individuality, and the details that make a piece yours.</p></section>
+  <section className="collections" id="collections"><div className="section-heading"><div><p className="eyebrow dark">FIND YOUR FORM</p><h2>THE EGO<br/><em>UNIVERSE.</em></h2></div><p>Three ways to express<br/>what makes you, you.</p></div><div className="collection-grid">{collections.map(x=><a className={"collection-card "+x.tone} href="#products" key={x.number}><span className="collection-number">{x.number}</span><div className="card-mark">E<span>G</span>O</div><div className="collection-info"><div><h3>{x.name}</h3><p>{x.detail}</p></div><ArrowUpRight size={21}/></div></a>)}</div>
+  <div className="products-heading" id="products"><div><p className="eyebrow dark">THE CURRENT DROP</p><h2>SHOP THE <em>HOODIES.</em></h2></div><span>SELECTED EGO PIECES</span></div>
+  {loading?<p className="products-message">LOADING THE EGO COLLECTION…</p>:error?<p className="products-message">{error} <button className="text-button" onClick={()=>void load()}>RETRY</button></p>:!products.length?<div className="products-empty"><span>THE FIRST DROP IS COMING.</span><p>Our collection is being prepared. Check back soon.</p></div>:<div className="products-grid">{products.map(p=><ProductCard key={p.id} product={p} onAdd={(s,c)=>add(p,s,c)}/>)}</div>}
+  </section>
+  <section className="custom-banner" id="custom"><div className="custom-symbol"><Sparkles size={25}/></div><div><p className="eyebrow">YOUR IDEA, OUR CANVAS</p><h2>DON'T JUST PICK A STYLE.<br/><em>CREATE YOURS.</em></h2></div><button className="outline-link" onClick={()=>setPanel("custom")}>OPEN THE CUSTOM STUDIO <ArrowUpRight size={17}/></button></section>
+  <footer className="footer"><a className="wordmark footer-logo" href="#">EGO<span>.</span></a><p>WEAR YOUR IDENTITY.</p><div className="footer-links"><a href="https://www.instagram.com/egostore452/" target="_blank" rel="noreferrer"><Instagram size={17}/> INSTAGRAM</a><a href="https://www.tiktok.com/@egostore10" target="_blank" rel="noreferrer">TIKTOK ↗</a></div><small>© 2026 EGO STORE · ALEXANDRIA, EGYPT</small><button className="admin-entry" onClick={()=>setPanel("admin")}>ADMIN ACCESS</button></footer>
 
-      const { data, error } = await supabase
-        .from("products")
-        .select("id, name, description, price, image_url, colors, sizes")
-        .eq("active", true)
-        .order("created_at", { ascending: false });
+  {panel&&<div className="drawer-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setPanel(null);}}><section className={"side-drawer "+(panel==="admin"?"admin-drawer":"")} role="dialog" aria-modal="true">
+   <div className="drawer-head"><div><p className="eyebrow dark">EGO STORE</p><h2>{panel==="cart"?"YOUR BAG":panel==="checkout"?"CHECKOUT":panel==="custom"?"CUSTOM STUDIO":"CONTROL ROOM"}</h2></div><button className="close-button" onClick={()=>setPanel(null)}><X/></button></div>
+   {panel==="cart"&&<div className="drawer-body">{!cart.length?<div className="empty-cart"><ShoppingBag size={35}/><h3>Your bag is waiting.</h3><p>Find a piece that feels like you.</p><button className="dark-button" onClick={()=>setPanel(null)}>CONTINUE SHOPPING</button></div>:<><div className="cart-lines">{cart.map(x=><div className="cart-line" key={x.key}><div className="cart-thumb">EGO.</div><div className="cart-line-info"><h3>{x.name}</h3><p>{x.color} · {x.size} · {money(x.price)}</p><div className="qty-control"><button onClick={()=>qty(x.key,-1)}><Minus size={13}/></button><span>{x.quantity}</span><button onClick={()=>qty(x.key,1)}><Plus size={13}/></button><button className="remove-line" onClick={()=>setCart(old=>old.filter(y=>y.key!==x.key))}><Trash2 size={14}/></button></div></div><strong>{money(x.price*x.quantity)}</strong></div>)}</div><div className="cart-summary"><div><span>SUBTOTAL</span><strong>{money(subtotal)}</strong></div><div><span>SHIPPING</span><strong>{store.shipping?money(store.shipping):"CONFIRMED WITH TEAM"}</strong></div><button className="dark-button full" onClick={()=>{setPanel("checkout");setOrderError("");}}>PROCEED TO CHECKOUT <ArrowUpRight size={16}/></button></div></>}</div>}
+   {panel==="checkout"&&<div className="drawer-body">{result?<div className="order-success"><CheckCircle2 size={48}/><p className="eyebrow dark">ORDER RECEIVED</p><h3>{result.order_no}</h3><p>Your order has been sent to EGO STORE. We'll contact you to confirm delivery.</p><strong>{money(result.total)}</strong><button className="dark-button full" onClick={()=>{setPanel(null);setResult(null);}}>BACK TO STORE</button></div>:<form className="checkout-form" onSubmit={checkout}><p className="form-intro">Add your delivery details and choose how you'd like to pay.</p><label>FULL NAME<input required minLength={2} maxLength={80} value={customer.name} onChange={e=>setCustomer({...customer,name:e.target.value})}/></label><label>MOBILE NUMBER<input required type="tel" pattern="01[0125][0-9]{8}" value={customer.phone} onChange={e=>setCustomer({...customer,phone:e.target.value})} placeholder="01XXXXXXXXX"/></label><label>DELIVERY ADDRESS<textarea required minLength={8} maxLength={300} rows={3} value={customer.address} onChange={e=>setCustomer({...customer,address:e.target.value})}/></label><label>PAYMENT METHOD<select value={customer.payment_method} onChange={e=>{setCustomer({...customer,payment_method:e.target.value});setProof(null);}}><option value="cod">Cash on delivery</option><option value="instapay">InstaPay transfer</option><option value="wallet">Orange Cash transfer</option></select></label>{customer.payment_method!=="cod"&&<div className="payment-instructions"><span>TRANSFER TO {customer.payment_method==="instapay"?"INSTAPAY":store.wallet_name.toUpperCase()}</span><strong>{paymentInfo||"Payment details not configured"}</strong><p>After transferring, upload a screenshot. Your order will be reviewed before confirmation.</p><label className="upload-field"><Upload size={17}/>{proof?proof.name:"UPLOAD TRANSFER PROOF"}<input type="file" accept="image/*" required onChange={e=>setProof(e.target.files?.[0]||null)}/></label></div>}<div className="checkout-total"><span>ITEMS TOTAL</span><strong>{money(subtotal)}</strong></div>{orderError&&<p className="form-error">{orderError}</p>}<button className="dark-button full" disabled={sending}>{sending?<><LoaderCircle className="spin" size={17}/> SENDING ORDER…</>:"PLACE ORDER"}</button><p className="secure-note"><LockKeyhole size={13}/> Your details are sent securely to EGO STORE.</p></form>}</div>}
+   {panel==="custom"&&<div className="drawer-body"><div className="custom-preview"><div className="hoodie-illustration"><span>EGO.</span></div><div><p className="eyebrow dark">MAKE IT YOURS</p><h3>YOUR DESIGN.<br/>YOUR RULES.</h3><p>Choose your hoodie options and upload your artwork. Our team will confirm the final details.</p></div></div><form className="checkout-form" onSubmit={e=>{e.preventDefault();addCustom();}}><label>HOODIE COLOR<select value={custom.color} onChange={e=>setCustom({...custom,color:e.target.value})}><option>أبيض</option><option>أسود</option><option>رمادي</option><option>بيج</option></select></label><label>SIZE<select value={custom.size} onChange={e=>setCustom({...custom,size:e.target.value})}>{["S","M","L","XL","XXL"].map(x=><option key={x}>{x}</option>)}</select></label><label>DESIGN PLACEMENT<select value={custom.place} onChange={e=>setCustom({...custom,place:e.target.value})}><option value="chest">Chest (+50 EGP)</option><option value="back">Back (+50 EGP)</option><option value="both">Chest + Back (+90 EGP)</option><option value="sleeve">Sleeve (+30 EGP)</option></select></label><label>UPLOAD DESIGN (1–6 IMAGES)<div className="upload-field"><Upload size={17}/>{designs.length?designs.length+" file(s) selected":"CHOOSE DESIGN FILES"}<input type="file" accept="image/*" multiple onChange={e=>setDesigns(Array.from(e.target.files||[]).slice(0,6))}/></div></label><label>NOTES FOR OUR TEAM<textarea rows={3} maxLength={500} value={custom.notes} onChange={e=>setCustom({...custom,notes:e.target.value})}/></label><label>QUANTITY<input type="number" min={1} max={20} value={custom.quantity} onChange={e=>setCustom({...custom,quantity:Math.max(1,Math.min(20,Number(e.target.value)))})}/></label><div className="checkout-total"><span>ESTIMATED PRICE</span><strong>{money((350+(custom.place==="both"?90:custom.place==="sleeve"?30:50))*custom.quantity)}</strong></div>{orderError&&<p className="form-error">{orderError}</p>}<button className="dark-button full">ADD CUSTOM HOODIE TO BAG <Plus size={16}/></button></form></div>}
+   {panel==="admin"&&<div className="drawer-body">{!user?<form className="checkout-form admin-login" onSubmit={login}><div className="admin-lock"><LockKeyhole size={28}/></div><p className="form-intro">Sign in with your EGO STORE administrator account.</p><label>ADMIN EMAIL<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>PASSWORD<input type="password" required value={password} onChange={e=>setPassword(e.target.value)}/></label>{adminError&&<p className="form-error">{adminError}</p>}<button className="dark-button full">SIGN IN</button></form>:<><div className="admin-toolbar"><span>{user.email}</span><button className="text-button" onClick={logout}><LogOut size={14}/> SIGN OUT</button></div><div className="admin-tabs"><button className={adminTab==="orders"?"active":""} onClick={()=>setAdminTab("orders")}><Package size={15}/> ORDERS</button><button className={adminTab==="products"?"active":""} onClick={()=>setAdminTab("products")}>PRODUCTS</button></div>{notice&&<p className="admin-notice">{notice}</p>}{adminTab==="orders"?<div className="admin-orders"><div className="admin-section-title"><h3>RECENT ORDERS</h3><button className="text-button" onClick={()=>void loadOrders()}><RefreshCw size={14}/> REFRESH</button></div>{orders.length===0?<p className="empty-admin">No orders yet.</p>:orders.map(o=><article className="admin-order" key={o.id}><div className="admin-order-top"><strong>{o.order_no}</strong><span>{money(o.total)}</span></div><p>{o.customer_name} · {o.phone}</p><p>{o.address}</p><label>STATUS<select value={o.status} onChange={e=>void changeStatus(o,e.target.value)}>{["new","confirmed","processing","shipped","delivered","cancelled"].map(v=><option key={v}>{v}</option>)}</select></label></article>)}</div>:<div className="admin-products"><form className="checkout-form product-editor" onSubmit={saveProduct}><div className="admin-section-title"><h3>{editing?"EDIT PRODUCT":"ADD PRODUCT"}</h3>{editing&&<button type="button" className="text-button" onClick={()=>setEditing(null)}>CANCEL</button>}</div><label>PRODUCT NAME<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label><label>DESCRIPTION<textarea rows={2} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label><label>PRICE (EGP)<input type="number" min="0" step="0.01" required value={form.price} onChange={e=>setForm({...form,price:e.target.value})}/></label><label>COLORS<input value={form.colors} onChange={e=>setForm({...form,colors:e.target.value})}/></label><label>SIZES<input value={form.sizes} onChange={e=>setForm({...form,sizes:e.target.value})}/></label><label>PRODUCT IMAGE<input name="photo" type="file" accept="image/*"/></label><label className="check-label"><input type="checkbox" checked={form.active} onChange={e=>setForm({...form,active:e.target.checked})}/> Visible in store</label><button className="dark-button full" disabled={sending}>{sending?"SAVING…":editing?"SAVE CHANGES":"ADD PRODUCT"}</button></form><div className="admin-product-list">{products.map(p=><div className="admin-product-row" key={p.id}><div><strong>{p.name}</strong><span>{money(p.price)}</span></div><button className="text-button" onClick={()=>{setEditing(p);setForm({name:p.name,description:p.description||"",price:String(p.price),colors:p.colors.join(", "),sizes:p.sizes.join(", "),active:p.active});}}>EDIT</button><button className="text-button danger-text" onClick={async()=>{if(supabase&&window.confirm("Delete "+p.name+"?")){const {error:e}=await supabase.from("products").delete().eq("id",p.id);setNotice(e?e.message:"Product deleted.");if(!e)void load();}}}>DELETE</button></div>)}</div></div>}</>}</div>}
+  </section></div>}
+ </main>;
+}
 
-      if (cancelled) return;
-      if (error) {
-        setProductsError("We couldn't load products right now. Please try again soon.");
-      } else {
-        setProducts(data ?? []);
-      }
-      setProductsLoading(false);
-    }
-
-    loadProducts();
-    return () => { cancelled = true; };
-  }, []);
-
-  return (
-    <main>
-      <div className="announcement">ALEXANDRIA, EGYPT <span>·</span> MADE TO EXPRESS YOU</div>
-      <header className="site-header">
-        <a className="wordmark" href="#" aria-label="EGO STORE home">EGO<span>.</span></a>
-        <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          <a href="#collections" onClick={() => setMenuOpen(false)}>COLLECTIONS</a>
-          <a href="#custom" onClick={() => setMenuOpen(false)}>CUSTOM STUDIO</a>
-          <a href="#about" onClick={() => setMenuOpen(false)}>OUR STORY</a>
-        </nav>
-        <div className="header-actions">
-          <button className="icon-button" aria-label="Shopping bag"><ShoppingBag size={19} /></button>
-          <button className="icon-button menu-toggle" aria-label="Toggle menu" onClick={() => setMenuOpen(!menuOpen)}><Menu size={21} /></button>
-        </div>
-      </header>
-
-      <section className="hero">
-        <div className="hero-grain" />
-        <div className="hero-copy">
-          <p className="eyebrow"><span /> THE NEW EGO UNIFORM</p>
-          <h1>WEAR<br /><em>YOUR</em> IDENTITY.</h1>
-          <p className="hero-description">Not made to fit in. Made to feel like you.<br />Discover the pieces that speak your language.</p>
-          <a className="primary-link" href="#collections">EXPLORE THE COLLECTION <ArrowUpRight size={17} /></a>
-        </div>
-        <div className="hero-art" aria-label="Abstract fashion campaign artwork">
-          <div className="art-orbit orbit-one" />
-          <div className="art-orbit orbit-two" />
-          <div className="art-slab"><span>EGO</span><small>YOUR STYLE. YOUR RULES.</small></div>
-          <div className="art-stamp">EST.<br />2026</div>
-          <div className="art-caption">FIG. 001 — THE EGO STATE OF MIND</div>
-        </div>
-        <div className="hero-bottom"><span>01 / 03</span><span>SCROLL TO DISCOVER <ArrowDown size={14} /></span></div>
-      </section>
-
-      <section className="intro" id="about">
-        <p className="eyebrow dark">MORE THAN WHAT YOU WEAR</p>
-        <p className="intro-statement">Style is personal.<br /><span>Make it unmistakably yours.</span></p>
-        <p className="intro-note">EGO STORE is an independent streetwear label from Alexandria, built around self-expression, individuality, and the details that make a piece yours.</p>
-      </section>
-
-      <section className="collections" id="collections">
-        <div className="section-heading">
-          <div><p className="eyebrow dark">FIND YOUR FORM</p><h2>THE EGO<br /><em>UNIVERSE.</em></h2></div>
-          <p>Three ways to express<br />what makes you, you.</p>
-        </div>
-        <div className="collection-grid">
-          {collections.map((item) => (
-            <a className={`collection-card ${item.tone}`} href="#products" key={item.number}>
-              <span className="collection-number">{item.number}</span>
-              <div className="card-mark">E<span>G</span>O</div>
-              <div className="collection-info"><div><h3>{item.name}</h3><p>{item.detail}</p></div><ArrowUpRight size={21} /></div>
-            </a>
-          ))}
-        </div>
-
-        <div className="products-heading" id="products">
-          <div><p className="eyebrow dark">THE CURRENT DROP</p><h2>SHOP THE <em>HOODIES.</em></h2></div>
-          <span>SELECTED EGO PIECES</span>
-        </div>
-        {productsLoading ? (
-          <p className="products-message">LOADING THE EGO COLLECTION…</p>
-        ) : productsError ? (
-          <p className="products-message">{productsError}</p>
-        ) : products.length === 0 ? (
-          <div className="products-empty">
-            <span>THE FIRST DROP IS COMING.</span>
-            <p>Our collection is being prepared. Check back soon.</p>
-          </div>
-        ) : (
-          <div className="products-grid">
-            {products.map((product) => (
-              <article className="product-card" key={product.id}>
-                <div className="product-image">
-                  {product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" /> : <div className="product-image-placeholder">EGO.</div>}
-                </div>
-                <div className="product-meta">
-                  <div><h3>{product.name}</h3><p>{product.description || "EGO STORE — WEAR YOUR IDENTITY."}</p></div>
-                  <strong>{Number(product.price).toLocaleString("en-EG")} EGP</strong>
-                </div>
-                {product.colors?.length ? <p className="product-options">COLORS: {product.colors.join(" · ")}</p> : null}
-                {product.sizes?.length ? <p className="product-options">SIZES: {product.sizes.join(" · ")}</p> : null}
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section className="custom-banner" id="custom">
-        <div className="custom-symbol"><Sparkles size={25} /></div>
-        <div><p className="eyebrow">YOUR IDEA, OUR CANVAS</p><h2>DON'T JUST PICK A STYLE.<br /><em>CREATE YOURS.</em></h2></div>
-        <a href="https://www.instagram.com/egostore452/" target="_blank" rel="noreferrer" className="outline-link">DISCOVER THE CUSTOM STUDIO <ArrowUpRight size={17} /></a>
-      </section>
-
-      <footer className="footer">
-        <a className="wordmark footer-logo" href="#">EGO<span>.</span></a>
-        <p>WEAR YOUR IDENTITY.</p>
-        <div className="footer-links"><a href="https://www.instagram.com/egostore452/" target="_blank" rel="noreferrer"><Instagram size={17} /> INSTAGRAM</a><a href="https://www.tiktok.com/@egostore10" target="_blank" rel="noreferrer">TIKTOK ↗</a></div>
-        <small>© 2026 EGO STORE · ALEXANDRIA, EGYPT</small>
-      </footer>
-    </main>
-  );
+function ProductCard({product,onAdd}:{product:Product;onAdd:(s:string,c:string)=>void}){
+ const [size,setSize]=useState(product.sizes?.includes("L")?"L":product.sizes?.[0]||"L"),[color,setColor]=useState(product.colors?.[0]||"أسود");
+ return <article className="product-card"><div className="product-image">{product.image_url?<img src={product.image_url} alt={product.name} loading="lazy"/>:<div className="product-image-placeholder">EGO.</div>}<span className="product-badge">EGO DROP</span></div><div className="product-meta"><div><h3>{product.name}</h3><p>{product.description||"EGO STORE — WEAR YOUR IDENTITY."}</p></div><strong>{money(Number(product.price))}</strong></div><div className="product-selectors"><label>SIZE<select value={size} onChange={e=>setSize(e.target.value)}>{(product.sizes||["S","M","L","XL","XXL"]).map(v=><option key={v}>{v}</option>)}</select></label><label>COLOR<select value={color} onChange={e=>setColor(e.target.value)}>{(product.colors||["أسود"]).map(v=><option key={v}>{v}</option>)}</select></label></div><button className="product-add" onClick={()=>onAdd(size,color)}>ADD TO BAG <Plus size={15}/></button></article>;
 }
