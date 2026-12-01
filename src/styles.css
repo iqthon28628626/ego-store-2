@@ -179,3 +179,8 @@ button{font:inherit}
 .inventory-row label{display:flex;flex-direction:column;gap:5px;font:9px 'DM Mono',monospace;color:#786d70}
 .inventory-row input{width:100%;min-width:0;padding:9px 6px;border:1px solid #d8d1ca;background:#fff;font:12px 'DM Mono',monospace;color:#171516}
 @media(max-width:560px){.inventory-row{grid-template-columns:minmax(0,1fr) 72px auto;gap:8px;padding:9px}.inventory-product strong{font-size:10px}.inventory-row .text-button{font-size:9px;padding:5px}}
+
+.stock-status{margin:10px 0 7px;font:9px 'DM Mono',monospace;letter-spacing:1px}
+.stock-status.in-stock{color:#486d50}
+.stock-status.out-stock{color:#a52b40}
+.product-add:disabled{opacity:.38;cursor:not-allowed}
