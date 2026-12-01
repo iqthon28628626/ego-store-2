@@ -124,3 +124,13 @@ button{font:inherit}
 .spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:800px){.products-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-image{height:300px}}
 @media(max-width:560px){.products-heading{align-items:start;gap:14px;flex-direction:column;margin-top:65px}.products-grid{grid-template-columns:1fr}.product-image{height:390px}.product-meta{flex-direction:column;gap:8px}.drawer-head{padding:22px 20px}.drawer-body{padding:20px}.custom-preview{grid-template-columns:110px 1fr}.hoodie-illustration{height:130px}.admin-product-row{gap:7px}.admin-product-row strong{font-size:10px}}
+
+/* EGO admin dashboard additions */
+.admin-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 22px}
+.admin-metrics>div{background:#eae4dc;border:1px solid #ded7d0;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.admin-metrics span{font:9px 'DM Mono',monospace;letter-spacing:.7px;color:#786d70}
+.admin-metrics strong{font:17px 'DM Mono',monospace;color:#87394d;overflow-wrap:anywhere}
+.admin-order-items{border-top:1px solid #e5ded7;border-bottom:1px solid #e5ded7;padding:8px 0}
+.admin-order-items p{margin:5px 0;font-size:11px;color:#51494c}
+.admin-order-meta{display:flex;justify-content:space-between;gap:10px;color:#8b7f83;font:9px 'DM Mono',monospace}
+@media(max-width:560px){.admin-metrics{gap:6px}.admin-metrics>div{padding:10px}.admin-metrics strong{font-size:13px}.admin-order-meta{flex-direction:column;gap:5px}}
