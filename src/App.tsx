@@ -10,6 +10,71 @@ type InventoryRow = { product_id:string; size:string; color:string; stock:number
 type Order = { id:string; order_no:string; customer_name:string; phone:string; address:string; payment_method:string; total:number; status:string; created_at:string; order_items?:{product_name:string;quantity:number;size:string;color:string;unit_price:number;custom?:unknown}[] };
 const money = (n:number) => Number(n||0).toLocaleString("en-EG")+" EGP";
 const translations:Record<string,Record<string,string>>={ar:{"COLLECTIONS":"المجموعات","CUSTOM STUDIO":"استوديو التصميم","OUR STORY":"قصتنا","THE NEW EGO UNIFORM":"هوية EGO الجديدة","EXPLORE THE COLLECTION":"اكتشف المجموعة","SCROLL TO DISCOVER":"انزل واكتشف","MORE THAN WHAT YOU WEAR":"أكتر من مجرد لبس","Style is personal.":"الستايل حكاية شخصية.","Make it unmistakably yours.":"خلّيه يعبر عنك بوضوح.","FIND YOUR FORM":"اكتشف أسلوبك","THE CURRENT DROP":"الإصدار الحالي","SELECTED EGO PIECES":"اختيارات EGO المميزة","LOADING THE EGO COLLECTION…":"جاري تحميل مجموعة EGO…","RETRY":"إعادة المحاولة","THE FIRST DROP IS COMING.":"أول مجموعة جاية قريبًا.","YOUR IDEA, OUR CANVAS":"فكرتك، ومساحتنا للإبداع","CREATE YOURS.":"اصنع ستايلك.","OPEN THE CUSTOM STUDIO":"افتح استوديو التصميم","TRACK ORDER":"تتبّع طلبك","ADMIN ACCESS":"دخول الإدارة","YOUR BAG":"سلتك","CHECKOUT":"إتمام الطلب","CONTROL ROOM":"لوحة التحكم","ORDER NUMBER":"رقم الطلب","MOBILE NUMBER":"رقم الموبايل","SEARCHING…":"جاري البحث…","FIND MY ORDER":"ابحث عن طلبي","Your bag is waiting.":"سلتك مستنياك.","CONTINUE SHOPPING":"كمّل التسوّق","SUBTOTAL":"المجموع الفرعي","SHIPPING":"الشحن","PROCEED TO CHECKOUT":"إتمام الشراء","ORDER RECEIVED":"تم استلام الطلب","BACK TO STORE":"العودة للمتجر","FULL NAME":"الاسم بالكامل","DELIVERY ADDRESS":"عنوان التوصيل","PAYMENT METHOD":"طريقة الدفع","Cash on delivery":"الدفع عند الاستلام","InstaPay transfer":"تحويل إنستا باي","Orange Cash transfer":"تحويل أورنج كاش","PLACE ORDER":"تأكيد الطلب","HOODIE COLOR":"لون الهودي","SIZE":"المقاس","DESIGN PLACEMENT":"مكان التصميم","QUANTITY":"الكمية","ESTIMATED PRICE":"السعر التقديري","ADD TO BAG":"أضف إلى السلة","ADMIN EMAIL":"البريد الإلكتروني للإدارة","PASSWORD":"كلمة المرور","SIGN IN":"تسجيل الدخول","SIGN OUT":"تسجيل الخروج","ORDERS":"الطلبات","PRODUCTS":"المنتجات","RECENT ORDERS":"أحدث الطلبات","REFRESH":"تحديث","PRODUCT NAME":"اسم المنتج","DESCRIPTION":"الوصف","PRICE (EGP)":"السعر (جنيه)","COLORS":"الألوان","SIZES":"المقاسات","PRODUCT IMAGE":"صورة المنتج","ADD PRODUCT":"إضافة منتج","EDIT PRODUCT":"تعديل المنتج","SAVE CHANGES":"حفظ التعديلات","EDIT":"تعديل","DELETE":"حذف"},fr:{"COLLECTIONS":"COLLECTIONS","CUSTOM STUDIO":"STUDIO PERSONNALISÉ","OUR STORY":"NOTRE HISTOIRE","THE NEW EGO UNIFORM":"LA NOUVELLE IDENTITÉ EGO","EXPLORE THE COLLECTION":"DÉCOUVRIR LA COLLECTION","SCROLL TO DISCOVER":"DÉFILER POUR DÉCOUVRIR","MORE THAN WHAT YOU WEAR":"PLUS QUE CE QUE VOUS PORTEZ","Style is personal.":"Le style est personnel.","Make it unmistakably yours.":"Rendez-le vraiment vôtre.","FIND YOUR FORM":"TROUVEZ VOTRE STYLE","THE CURRENT DROP":"LA COLLECTION ACTUELLE","SELECTED EGO PIECES":"SÉLECTION EGO","LOADING THE EGO COLLECTION…":"CHARGEMENT DE LA COLLECTION EGO…","RETRY":"RÉESSAYER","THE FIRST DROP IS COMING.":"LA PREMIÈRE COLLECTION ARRIVE.","YOUR IDEA, OUR CANVAS":"VOTRE IDÉE, NOTRE TOILE","CREATE YOURS.":"CRÉEZ LE VÔTRE.","OPEN THE CUSTOM STUDIO":"OUVRIR LE STUDIO PERSONNALISÉ","TRACK ORDER":"SUIVRE LA COMMANDE","ADMIN ACCESS":"ACCÈS ADMIN","YOUR BAG":"VOTRE PANIER","CHECKOUT":"PAIEMENT","CONTROL ROOM":"ESPACE ADMIN","ORDER NUMBER":"NUMÉRO DE COMMANDE","MOBILE NUMBER":"TÉLÉPHONE","SEARCHING…":"RECHERCHE…","FIND MY ORDER":"RECHERCHER MA COMMANDE","Your bag is waiting.":"Votre panier vous attend.","CONTINUE SHOPPING":"CONTINUER LES ACHATS","SUBTOTAL":"SOUS-TOTAL","SHIPPING":"LIVRAISON","PROCEED TO CHECKOUT":"PASSER AU PAIEMENT","ORDER RECEIVED":"COMMANDE REÇUE","BACK TO STORE":"RETOUR À LA BOUTIQUE","FULL NAME":"NOM COMPLET","DELIVERY ADDRESS":"ADRESSE DE LIVRAISON","PAYMENT METHOD":"MODE DE PAIEMENT","Cash on delivery":"Paiement à la livraison","InstaPay transfer":"Virement InstaPay","Orange Cash transfer":"Transfert Orange Cash","PLACE ORDER":"CONFIRMER LA COMMANDE","HOODIE COLOR":"COULEUR DU HOODIE","SIZE":"TAILLE","DESIGN PLACEMENT":"EMPLACEMENT DU DESIGN","QUANTITY":"QUANTITÉ","ESTIMATED PRICE":"PRIX ESTIMÉ","ADD TO BAG":"AJOUTER AU PANIER","ADMIN EMAIL":"E-MAIL ADMIN","PASSWORD":"MOT DE PASSE","SIGN IN":"SE CONNECTER","SIGN OUT":"SE DÉCONNECTER","ORDERS":"COMMANDES","PRODUCTS":"PRODUITS","RECENT ORDERS":"COMMANDES RÉCENTES","REFRESH":"ACTUALISER","PRODUCT NAME":"NOM DU PRODUIT","DESCRIPTION":"DESCRIPTION","PRICE (EGP)":"PRIX (EGP)","COLORS":"COULEURS","SIZES":"TAILLES","PRODUCT IMAGE":"IMAGE DU PRODUIT","ADD PRODUCT":"AJOUTER UN PRODUIT","EDIT PRODUCT":"MODIFIER LE PRODUIT","SAVE CHANGES":"ENREGISTRER","EDIT":"MODIFIER","DELETE":"SUPPRIMER"}};
+
+Object.assign(translations.ar, {
+ "COLOR":"اللون","IN STOCK: ":"متاح: ","OUT OF STOCK":"نفد المخزون","CONFIRMED WITH TEAM":"يتم التأكيد مع فريقنا",
+ "Your order has been sent to EGO STORE. We'll contact you to confirm delivery.":"تم إرسال طلبك إلى EGO STORE. سنتواصل معك لتأكيد التوصيل.",
+ "We'll contact you to confirm delivery.":"سنتواصل معك لتأكيد التوصيل.",
+ "Add your delivery details and choose how you'd like to pay.":"أدخل بيانات التوصيل واختر طريقة الدفع المناسبة.",
+ "Enter the order number and mobile number used at checkout.":"أدخل رقم الطلب ورقم الموبايل المستخدم عند إتمام الشراء.",
+ "Find a piece that feels like you.":"اختر قطعة تعبّر عنك.",
+ "Our collection is being prepared. Check back soon.":"نجهّز مجموعتنا الجديدة. ترقّبها قريبًا.",
+ "Three ways to express":"ثلاث طرق للتعبير عن","what makes you, you.":"ما يميز شخصيتك.",
+ "Not made to fit in. Made to feel like you.":"مش معمول علشان تشبه غيرك؛ معمول علشان يشبهك.",
+ "Discover the pieces that speak your language.":"اكتشف القطع اللي بتعبّر عنك.",
+ "EGO STORE is an independent streetwear label from Alexandria, built around self-expression, individuality, and the details that make a piece yours.":"EGO STORE علامة ملابس مستقلة من الإسكندرية، بتحتفي بالتعبير عن الذات والتفرّد والتفاصيل اللي بتخلي كل قطعة تخصك.",
+ "Three ways to express what makes you, you.":"ثلاث طرق للتعبير عن شخصيتك.",
+ "YOUR DESIGN.":"تصميمك أنت.","YOUR RULES.":"وقواعدك أنت.",
+ "Choose your hoodie options and upload your artwork. Our team will confirm the final details.":"اختار تفاصيل الهودي وارفع تصميمك، وفريقنا هيتواصل معاك لتأكيد التفاصيل النهائية.",
+ "UPLOAD DESIGN (1–6 IMAGES)":"ارفع التصميم (من صورة إلى 6 صور)","CHOOSE DESIGN FILES":"اختار صور التصميم",
+ "NOTES FOR OUR TEAM":"ملاحظات لفريقنا","Chest (+50 EGP)":"الصدر (+50 جنيه)","Back (+50 EGP)":"الظهر (+50 جنيه)","Chest + Back (+90 EGP)":"الصدر والظهر (+90 جنيه)","Sleeve (+30 EGP)":"الكم (+30 جنيه)",
+ "Set the available quantity for every product variant. New variants start at zero until you enter stock.":"حدد الكمية المتاحة لكل مقاس ولون. أي خيار جديد يبدأ بمخزون صفر حتى تضيف الكمية.",
+ "No variants found. Add a product first.":"لا توجد خيارات للمخزون. أضف منتجًا أولًا.",
+ "Visible in store":"ظاهر في المتجر","CANCEL":"إلغاء","Delete ":"حذف ",
+ "Product deleted.":"تم حذف المنتج.","Product saved.":"تم حفظ المنتج.",
+ "TRANSFER TO ":"التحويل إلى ","UPLOAD TRANSFER PROOF":"ارفع إثبات التحويل",
+ "After transferring, upload a screenshot. Your order will be reviewed before confirmation.":"بعد التحويل، ارفع صورة الإيصال. هنراجع الطلب قبل تأكيده.",
+ "Payment details not configured":"بيانات الدفع غير مُعدّة",
+ "ITEMS TOTAL":"إجمالي المنتجات","SENDING ORDER…":"جاري إرسال الطلب…","Your details are sent securely to EGO STORE.":"بياناتك تُرسل بأمان إلى EGO STORE.",
+ "STATUS:":"الحالة:","PAYMENT:":"الدفع:","QTY":"الكمية","STOCK BY SIZE & COLOR":"المخزون حسب المقاس واللون",
+ "ADMIN EMAIL":"بريد الإدارة","PASSWORD":"كلمة المرور","SIGN IN":"تسجيل الدخول","SIGN OUT":"تسجيل الخروج",
+ "ORDERS":"الطلبات","PRODUCTS":"المنتجات","INVENTORY":"المخزون","RECENT ORDERS":"أحدث الطلبات",
+ "SALES TOTAL":"إجمالي المبيعات","REFRESH":"تحديث","ADD PRODUCT":"إضافة منتج","EDIT PRODUCT":"تعديل المنتج","SAVE CHANGES":"حفظ التعديلات",
+ "EDIT":"تعديل","DELETE":"حذف","PRODUCT NAME":"اسم المنتج","DESCRIPTION":"الوصف","PRICE (EGP)":"السعر (جنيه)",
+ "COLORS":"الألوان","SIZES":"المقاسات","PRODUCT IMAGE":"صورة المنتج","ORDER":"الطلب","TRACK ORDER":"تتبّع الطلب",
+ "ADMIN ACCESS":"دخول الإدارة","CONTROL ROOM":"لوحة التحكم","Visible in store":"ظاهر في المتجر"
+});
+Object.assign(translations.fr, {
+ "COLOR":"COULEUR","IN STOCK: ":"EN STOCK : ","OUT OF STOCK":"ÉPUISÉ","CONFIRMED WITH TEAM":"À CONFIRMER AVEC L'ÉQUIPE",
+ "Your order has been sent to EGO STORE. We'll contact you to confirm delivery.":"Votre commande a été envoyée à EGO STORE. Nous vous contacterons pour confirmer la livraison.",
+ "Add your delivery details and choose how you'd like to pay.":"Ajoutez vos coordonnées de livraison et choisissez votre mode de paiement.",
+ "Enter the order number and mobile number used at checkout.":"Saisissez le numéro de commande et le téléphone utilisés lors de l'achat.",
+ "Find a piece that feels like you.":"Trouvez une pièce qui vous ressemble.",
+ "Our collection is being prepared. Check back soon.":"Notre collection est en préparation. Revenez bientôt.",
+ "Three ways to express":"Trois façons d'exprimer","what makes you, you.":"ce qui vous rend unique.",
+ "Not made to fit in. Made to feel like you.":"Pas conçu pour se fondre dans la masse. Conçu pour vous ressembler.",
+ "Discover the pieces that speak your language.":"Découvrez les pièces qui expriment votre personnalité.",
+ "EGO STORE is an independent streetwear label from Alexandria, built around self-expression, individuality, and the details that make a piece yours.":"EGO STORE est une marque indépendante de streetwear basée à Alexandrie, dédiée à l'expression de soi, à l'individualité et aux détails qui rendent chaque pièce unique.",
+ "YOUR DESIGN.":"VOTRE DESIGN.","YOUR RULES.":"VOS RÈGLES.",
+ "Choose your hoodie options and upload your artwork. Our team will confirm the final details.":"Choisissez les options de votre hoodie et importez votre visuel. Notre équipe confirmera les détails.",
+ "UPLOAD DESIGN (1–6 IMAGES)":"IMPORTER LE DESIGN (1 À 6 IMAGES)","CHOOSE DESIGN FILES":"CHOISIR LES IMAGES",
+ "NOTES FOR OUR TEAM":"NOTES POUR NOTRE ÉQUIPE","Chest (+50 EGP)":"Poitrine (+50 EGP)","Back (+50 EGP)":"Dos (+50 EGP)","Chest + Back (+90 EGP)":"Poitrine + dos (+90 EGP)","Sleeve (+30 EGP)":"Manche (+30 EGP)",
+ "Set the available quantity for every product variant. New variants start at zero until you enter stock.":"Définissez la quantité disponible pour chaque taille et couleur. Les nouvelles variantes commencent à zéro.",
+ "No variants found. Add a product first.":"Aucune variante. Ajoutez d'abord un produit.",
+ "Visible in store":"Visible dans la boutique","CANCEL":"ANNULER","Product deleted.":"Produit supprimé.",
+ "TRANSFER TO ":"VIREMENT VERS ","UPLOAD TRANSFER PROOF":"IMPORTER LA PREUVE DE PAIEMENT",
+ "After transferring, upload a screenshot. Your order will be reviewed before confirmation.":"Après le virement, importez une capture du reçu. La commande sera vérifiée avant confirmation.",
+ "Payment details not configured":"Coordonnées de paiement non configurées",
+ "ITEMS TOTAL":"TOTAL DES ARTICLES","SENDING ORDER…":"ENVOI DE LA COMMANDE…","Your details are sent securely to EGO STORE.":"Vos informations sont envoyées en toute sécurité à EGO STORE.",
+ "STATUS:":"STATUT :","PAYMENT:":"PAIEMENT :","QTY":"QTÉ","STOCK BY SIZE & COLOR":"STOCK PAR TAILLE ET COULEUR",
+ "ADMIN EMAIL":"E-MAIL ADMIN","PASSWORD":"MOT DE PASSE","SIGN IN":"SE CONNECTER","SIGN OUT":"SE DÉCONNECTER",
+ "ORDERS":"COMMANDES","PRODUCTS":"PRODUITS","INVENTORY":"STOCK","RECENT ORDERS":"COMMANDES RÉCENTES",
+ "SALES TOTAL":"TOTAL DES VENTES","REFRESH":"ACTUALISER","ADD PRODUCT":"AJOUTER UN PRODUIT","EDIT PRODUCT":"MODIFIER LE PRODUIT","SAVE CHANGES":"ENREGISTRER",
+ "EDIT":"MODIFIER","DELETE":"SUPPRIMER","PRODUCT NAME":"NOM DU PRODUIT","DESCRIPTION":"DESCRIPTION","PRICE (EGP)":"PRIX (EGP)",
+ "COLORS":"COULEURS","SIZES":"TAILLES","PRODUCT IMAGE":"IMAGE DU PRODUIT","TRACK ORDER":"SUIVRE LA COMMANDE",
+ "ADMIN ACCESS":"ACCÈS ADMIN","CONTROL ROOM":"ESPACE ADMIN"
+});
+
 const emptyStore:Store = {shipping:0,wallet:"",wallet_name:"Orange Cash",instapay:"",whatsapp:""};
 const collections = [{number:"01",name:"THE ESSENTIALS",detail:"Everyday pieces. Elevated.",tone:"cream"},{number:"02",name:"MAKE IT YOURS",detail:"Your idea. Your hoodie.",tone:"wine"},{number:"03",name:"THE EGO EDIT",detail:"Limited drops. No repeats.",tone:"stone"}];
 
