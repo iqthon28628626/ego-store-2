@@ -42,7 +42,7 @@ Object.assign(translations.ar, {
  "SALES TOTAL":"إجمالي المبيعات","REFRESH":"تحديث","ADD PRODUCT":"إضافة منتج","EDIT PRODUCT":"تعديل المنتج","SAVE CHANGES":"حفظ التعديلات",
  "EDIT":"تعديل","DELETE":"حذف","PRODUCT NAME":"اسم المنتج","DESCRIPTION":"الوصف","PRICE (EGP)":"السعر (جنيه)",
  "COLORS":"الألوان","SIZES":"المقاسات","PRODUCT IMAGE":"صورة المنتج","ORDER":"الطلب","TRACK ORDER":"تتبّع الطلب",
- "ADMIN ACCESS":"دخول الإدارة","CONTROL ROOM":"لوحة التحكم","Visible in store":"ظاهر في المتجر"
+ "ADMIN ACCESS":"دخول الإدارة","CONTROL ROOM":"لوحة التحكم"
 });
 Object.assign(translations.fr, {
  "COLOR":"COULEUR","IN STOCK: ":"EN STOCK : ","OUT OF STOCK":"ÉPUISÉ","CONFIRMED WITH TEAM":"À CONFIRMER AVEC L'ÉQUIPE",
@@ -86,7 +86,7 @@ Object.assign(translations.ar,{
  "INVENTORY":"المخزون","STATUS":"الحالة","SAVE":"حفظ","SAVING…":"جاري الحفظ…","No orders yet.":"لا توجد طلبات حتى الآن.",
  "No variants found. Add a product first.":"لا توجد خيارات. أضف منتجًا أولًا.",
  "The requested quantity exceeds available stock.":"الكمية المطلوبة أكبر من المخزون المتاح.",
- "STATUS:":"الحالة:","MAKE IT YOURS":"خليه بتاعك."
+ "STATUS:":"الحالة:"
 });
 Object.assign(translations.fr,{
  "Discover the pieces that speak your language.":"Découvrez les pièces qui parlent votre langage.",
@@ -98,7 +98,7 @@ Object.assign(translations.fr,{
  "INVENTORY":"STOCK","STATUS":"STATUT","SAVE":"ENREGISTRER","SAVING…":"ENREGISTREMENT…","No orders yet.":"Aucune commande pour le moment.",
  "No variants found. Add a product first.":"Aucune variante. Ajoutez d'abord un produit.",
  "The requested quantity exceeds available stock.":"La quantité demandée dépasse le stock disponible.",
- "STATUS:":"STATUT :","MAKE IT YOURS":"Personnalisez-le."
+ "STATUS:":"STATUT :"
 });
 
 const emptyStore:Store = {shipping:0,wallet:"",wallet_name:"Orange Cash",instapay:"",whatsapp:""};
