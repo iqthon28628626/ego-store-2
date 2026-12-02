@@ -184,3 +184,7 @@ button{font:inherit}
 .stock-status.in-stock{color:#486d50}
 .stock-status.out-stock{color:#a52b40}
 .product-add:disabled{opacity:.38;cursor:not-allowed}
+
+
+/* Return policy presentation */
+.policy-copy{line-height:1.85;color:#282326}.policy-copy .form-intro{font:10px 'DM Mono',monospace;letter-spacing:1px;color:#87394d;margin-bottom:14px}.policy-copy h3{font-size:14px;line-height:1.6;color:#171516;margin:24px 0 8px}.policy-copy p{font-size:13px;line-height:1.9;color:#62595d;margin:0 0 15px}.locale-ar .policy-copy{direction:rtl;text-align:right}.locale-ar .policy-copy h3{font-size:15px}.locale-ar .policy-copy p{line-height:2}
