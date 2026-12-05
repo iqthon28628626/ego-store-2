@@ -294,3 +294,13 @@ button{font:inherit}
  .invoice-note{font-size:10px;padding:10px;margin-top:17px}
  .invoice-thanks{font-size:7px;letter-spacing:.6px;overflow-wrap:anywhere}
 }
+
+
+/* Make the two main shopping links easier to read */
+.nav button{font-size:12px}
+.locale-ar .nav button{font-size:14px;font-weight:600}
+@media(max-width:560px){
+ .nav-open{gap:25px}
+ .nav button{font-size:13px;padding:11px 0}
+ .locale-ar .nav button{font-size:16px;line-height:1.5}
+}
