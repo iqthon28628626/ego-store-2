@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowDown, ArrowUpRight, Instagram, Menu, ShoppingBag, Sparkles, X, Plus, Minus, Trash2, LockKeyhole, Package, LogOut, Upload, CheckCircle2, LoaderCircle, RefreshCw } from "lucide-react";
+import { ArrowUpRight, Instagram, Menu, ShoppingBag, X, Plus, Minus, Trash2, LockKeyhole, Package, LogOut, Upload, CheckCircle2, LoaderCircle, RefreshCw } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
 
@@ -164,7 +164,6 @@ Object.assign(translations.fr, {
 });
 
 const emptyStore:Store = {shipping:0,wallet:"",wallet_name:"Orange Cash",instapay:"",whatsapp:""};
-const collections = [{number:"01",name:"THE ESSENTIALS",detail:"Everyday pieces. Elevated.",tone:"cream"},{number:"02",name:"MAKE IT YOURS",detail:"Your idea. Your hoodie.",tone:"wine"},{number:"03",name:"THE EGO EDIT",detail:"Limited drops. No repeats.",tone:"stone"}];
 
 export default function App() {
  const [lang,setLang]=useState<"en"|"ar"|"fr">(()=>{const v=localStorage.getItem("ego-language");return v==="ar"||v==="fr"?v:"en";});
