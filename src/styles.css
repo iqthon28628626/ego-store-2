@@ -267,3 +267,30 @@ button{font:inherit}
  .invoice-print-button,.invoice-print-area~button{display:none!important}
 }
 @media(max-width:560px){.invoice-print-area{padding:17px;margin-left:-3px;margin-right:-3px}.invoice-heading h2{font-size:21px}.invoice-customer{gap:10px}.invoice-customer strong{font-size:11px}}
+
+
+/* Mobile-first invoice sizing: keep the invoice inside the phone viewport */
+.order-success{width:100%;min-width:0;box-sizing:border-box}
+.invoice-print-area{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden}
+.invoice-table-wrap{display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.invoice-table{width:100%;min-width:0;table-layout:fixed;overflow-wrap:anywhere}
+.invoice-table th,.invoice-table td{overflow-wrap:anywhere;word-break:break-word}
+@media(max-width:560px){
+ .order-success{padding:22px 0;gap:12px}
+ .invoice-print-area{padding:14px 11px;margin:0 0 12px}
+ .invoice-brand .wordmark{font-size:29px}
+ .invoice-brand p{font-size:8px;letter-spacing:1.2px}
+ .invoice-heading h2{font-size:19px}
+ .invoice-customer{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;padding:12px 0}
+ .invoice-customer>div{min-width:0}
+ .invoice-customer strong{font-size:10px;overflow-wrap:anywhere}
+ .invoice-table{font-size:8px}
+ .invoice-table th{font-size:7px;letter-spacing:0;padding:7px 3px}
+ .invoice-table td{font-size:8px;padding:8px 3px;line-height:1.4}
+ .invoice-table td small{font-size:7px}
+ .invoice-totals{width:100%;max-width:250px;gap:8px}
+ .invoice-totals p{font-size:10px}
+ .invoice-totals .invoice-grand-total strong{font-size:14px}
+ .invoice-note{font-size:10px;padding:10px;margin-top:17px}
+ .invoice-thanks{font-size:7px;letter-spacing:.6px;overflow-wrap:anywhere}
+}
