@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowUpRight, Instagram, Menu, ShoppingBag, X, Plus, Minus, Trash2, LockKeyhole, Package, LogOut, Upload, CheckCircle2, LoaderCircle, RefreshCw } from "lucide-react";
+import { ArrowUpRight, Instagram, Menu, ShoppingBag, X, Plus, Minus, Trash2, LockKeyhole, Package, LogOut, Upload, LoaderCircle, RefreshCw } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
 
