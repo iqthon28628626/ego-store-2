@@ -188,3 +188,25 @@ button{font:inherit}
 
 /* Return policy presentation */
 .policy-copy{line-height:1.85;color:#282326}.policy-copy .form-intro{font:10px 'DM Mono',monospace;letter-spacing:1px;color:#87394d;margin-bottom:14px}.policy-copy h3{font-size:14px;line-height:1.6;color:#171516;margin:24px 0 8px}.policy-copy p{font-size:13px;line-height:1.9;color:#62595d;margin:0 0 15px}.locale-ar .policy-copy{direction:rtl;text-align:right}.locale-ar .policy-copy h3{font-size:15px}.locale-ar .policy-copy p{line-height:2}
+
+
+/* Three-page EGO storefront */
+.nav button{appearance:none;background:transparent;border:0;color:#d3cfca;cursor:pointer;padding:10px 0;font:10px 'DM Mono',monospace;letter-spacing:1.3px;white-space:nowrap}
+.nav button:hover,.nav button.nav-current{color:#d27b8c}
+.page-section{min-height:calc(100vh - 112px);background:#f6f3ee;color:#171516;padding:70px 8% 110px}
+.page-title{max-width:760px;margin:0 auto 55px;text-align:center}
+.page-title .eyebrow{margin-bottom:18px}
+.page-title h1{font-size:clamp(38px,6vw,76px);line-height:.98;letter-spacing:-.07em;margin:0;color:#171516}
+.page-title>p:last-child{font-size:13px;line-height:1.8;color:#746b6e;margin:18px auto 0;max-width:560px}
+.shop-page .products-heading{margin-top:0}
+.custom-page-layout{max-width:980px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}
+.custom-page-layout .custom-preview{grid-template-columns:1fr;gap:24px;margin:0;padding:28px}
+.custom-page-layout .hoodie-illustration{height:320px;max-width:260px;margin:auto;width:100%}
+.custom-page-layout .custom-preview h3{font-size:32px;line-height:1.1}
+.custom-page-form{background:#fff;padding:28px;gap:18px}
+.track-page-card{max-width:520px;margin:0 auto;background:#fff;padding:34px}
+.track-page-card .checkout-form{gap:20px}
+.locale-ar .page-title,.locale-ar .custom-page-layout,.locale-ar .track-page-card{direction:rtl}
+.locale-ar .nav button{font-family:Manrope,Tahoma,Arial,sans-serif;letter-spacing:0}
+@media(max-width:800px){.page-section{padding:55px 6% 80px}.custom-page-layout{grid-template-columns:1fr;max-width:600px}.custom-page-layout .hoodie-illustration{height:240px}.nav button{font-size:9px;letter-spacing:.5px}}
+@media(max-width:560px){.site-header{gap:8px}.site-header .nav{gap:12px;justify-content:center}.nav button{font-size:8px;letter-spacing:0;padding:8px 0}.page-section{padding:42px 5% 65px}.page-title{margin-bottom:36px}.page-title h1{font-size:42px}.products-heading{margin-top:45px}.track-page-card{padding:22px}.custom-page-form{padding:20px}.header-actions{gap:5px}}
