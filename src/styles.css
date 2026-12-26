@@ -304,3 +304,15 @@ button{font:inherit}
  .nav button{font-size:13px;padding:11px 0}
  .locale-ar .nav button{font-size:16px;line-height:1.5}
 }
+
+
+/* Recurring eight-hour offer countdown */
+.offer-countdown{max-width:980px;margin:-18px auto 48px;padding:22px 26px;background:#171315;color:#f6f3ee;border:1px solid #6f3948;display:flex;align-items:center;justify-content:space-between;gap:20px;box-shadow:0 12px 30px #17131512}
+.offer-countdown-copy{display:flex;flex-direction:column;gap:5px}
+.offer-countdown-copy span,.offer-countdown-copy small{font:9px 'DM Mono',monospace;letter-spacing:1.5px;color:#d4a0ab}
+.offer-countdown-copy strong{font-size:clamp(23px,3vw,34px);line-height:1;color:#fff;letter-spacing:-1px}
+.offer-countdown-clock{display:flex;align-items:center;gap:7px;font:clamp(24px,4vw,38px) 'DM Mono',monospace;font-variant-numeric:tabular-nums;color:#fff;direction:ltr}
+.offer-countdown-clock span{min-width:48px;text-align:center;padding:9px 7px;background:#2a2024;border:1px solid #5b3b45}
+.offer-countdown-clock i{font-style:normal;color:#d27b8c}
+.locale-ar .offer-countdown{direction:rtl;text-align:right}
+@media(max-width:560px){.offer-countdown{margin:-8px auto 34px;padding:17px 14px;gap:10px}.offer-countdown-copy span,.offer-countdown-copy small{font-size:7px;letter-spacing:.8px}.offer-countdown-copy strong{font-size:23px}.offer-countdown-clock{gap:4px;font-size:23px}.offer-countdown-clock span{min-width:38px;padding:8px 4px}}
